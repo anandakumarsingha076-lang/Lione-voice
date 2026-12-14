@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pro Voice Recorder</title>
+  <style>
+    :root { --bg:#0f172a; --card:#1e293b; --panel:#0f172aa6; --text:#f8fafc; --muted:#94a3b8; --accent:#3b82f6; --danger:#ef4444; --warn:#f59e0b; --ok:#10b981; }
+    * { box-sizing:border-box; font-family:system-ui,sans-serif; }
+    body { background:var(--bg); color:var(--text); display:flex; justify-content:center; align-items:center; min-height:100vh; margin:0; padding:14px; }
+    .app { background:var(--card); width:100%; max-width:430px; border-radius:16px; padding:20px; box-shadow:0 10px 25px #0007; }
+    h1 { margin:0 0 4px; font-size:1.35rem; text-align:center; }
+    .sub { text-align:center; color:var(--muted); font-size:0.82rem; margin:0 0 12px; }
+    .status { background:#3b82f626; color:#93c5fd; padding:8px; border-radius:8px; font-size:0.8rem; text-align:center; margin-bottom:12px; border:1px solid #3b82f64d; }
+    canvas { width:100%; height:75px; background:#020617; border-radius:10px; margin-bottom:10px; display:block; }
+    .timer { text-align:center; font-size:1.9rem; font-weight:700; margin-bottom:14px; color:var(--accent); }
+    .row-btns { display:flex; gap:8px; margin-bottom:16px; }
+    .btn { border:none; padding:11px; border-radius:8px; font-size:0.9rem; font-weight:600; cursor:pointer; color:#fff; flex:1; }
+    .btn:disabled { opacity:0.4; }
+    .rec { background:var(--danger); } .pause { background:var(--warn); } .stop { background:var(--accent); }
+    .save { background:var(--ok); } .del { background:#475569; }
+    .review { display:none; background:#0f172a; border:1px solid #334155; padding:12px; border-radius:10px; margin-bottom:16px; }
+    .review p { margin:0 0 8px; font-size:0.85rem; font-weight:600; }
+    .panel { background:var(--panel); padding:14px; border-radius:12px; margin-bottom:16px; }
+    .ptitle { font-size:0.75rem; text-transform:uppercase; color:var(--muted); margin:0 0 12px; font-weight:700; letter-spacing:0.05em; }
+    .param { display:flex; justify-content:space-between; align-items:center; margin-bottom:11px; font-size:0.85rem; }
+    .param:last-child { margin-bottom:0; }
+    input[type="range"] { width:125px; accent-color:var(--accent); }
+    select { background:var(--bg); color:var(--text); border:1px solid #334155; padding:5px 10px; border-radius:6px; font-size:0.85rem; }
+    .list { display:flex; flex-direction:column; gap:8px; max-height:200px; overflow-y:auto; }
+    .item { background:#0f172a; padding:10px; border-radius:8px; font-size:0.8rem; }
+    .i-top { display:flex; justify-content:space-between; margin-bottom:6px; color:var(--muted); }
+    .i-top a { color:var(--ok); text-decoration:none; font-weight:600; margin-right:10px; }
+    .i-top button { background:none; border:none; color:var(--danger); font-weight:600; cursor:pointer; padding:0; }
+    audio { width:100%; height:32px; }
+  </style>
+</head>
+<body>
+<main class="app">
+  <h1>Pro Voice Recorder</h1>
+  <p class="sub">WAV and MP3 Studio</p>
+  <div class="status" id="statusBox">Ready to record</div>
+  <canvas id="visualizer" width="400" height="75"></canvas>
+  <div class="timer" id="timer">00:00</div>
+
+  <div class="row-btns">
+    <button id="btnRecord" class="btn rec">Record</button>
+    <button id="btnPause" class="btn pause" disabled>Pause</button>
+    <button id="btnStop" class="btn stop" disabled>Finish</button>
+  </div>
+
+  <div class="review" id="reviewBox">
+    <p>Preview (Save or Delete?)</p>
+    <audio id="previewAudio" controls></audio>
+    <div class="row-btns" style="margin:10px 0 0">
+      <button id="btnConfirmSave" class="btn save">Save & Download</button>
+      <button id="btnDiscard" class="btn del">Delete</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="ptitle">Pro Studio Parameters</div>
+    <div class="param"><label>Output Format</label>
+      <select id="audioFormat">
+        <option value="wav" selected>WAV</option>
+        <option value="mp3">MP3</option>
+      </select>
+    </div>
+    <div class="param"><label>Mic Gain (<span id="gainVal">1.0</span>x)</label><input type="range" id="gainCtrl" min="0.5" max="2.5" step="0.1" value="1.0"></div>
+    <div class="param"><label>Voice Depth (<span id="bassVal">+2</span> dB)</label><input type="range" id="bassCtrl" min="-4" max="6" step="1" value="2"></div>
+    <div class="param"><label>Vocal Clarity (<span id="trebleVal">+1</span> dB)</label><input type="range" id="trebleCtrl" min="-4" max="5" step="1" value="1"></div>
+    <div class="param"><label>Low-Cut Filter (<span id="hpVal">80</span> Hz)</label><input type="range" id="hpCtrl" min="0" max="150" step="10" value="80"></div>
+    <div class="param"><label>Compressor (<span id="compVal">3</span>:1)</label><input type="range" id="compCtrl" min="1" max="8" step="1" value="3"></div>
+    <div class="param"><label>Noise Suppression</label><input type="checkbox" id="nsCtrl" checked></div>
+  </div>
+
+  <div class="list" id="recordingsList"></div>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
